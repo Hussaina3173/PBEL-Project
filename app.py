@@ -3,13 +3,22 @@ from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from huggingface_hub import InferenceClient
 
+client = InferenceClient(provider="hf-inference", api_key=os.environ["HF_TOKEN"])
+result = client.summarization(
+    "The tower is 324 metres tall and is the tallest structure in Paris. It was built in 1889.",
+    model="facebook/bart-large-cnn"
+)
+print(result.summary_text)
+
 # All files (index.html, style.css, script.js) live in the SAME folder as app.py
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__, static_folder=BASE_DIR, static_url_path="")
 CORS(app)
 
-HF_TOKEN = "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"  
+HF_TOKEN = os.environ.get("HF_TOKEN")
+if not HF_TOKEN:
+    raise RuntimeError("HF_TOKEN environment variable not set")  
 
 client = InferenceClient(
     provider="hf-inference",
